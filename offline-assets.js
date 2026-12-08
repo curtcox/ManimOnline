@@ -29,7 +29,7 @@
     "https://cdn.jsdelivr.net/pyodide/v0.27.0/full/pillow-10.2.0-cp312-cp312-pyodide_2024_0_wasm32.whl": "f64cf341b63ea818598febda483c44a39babda536f213eb14381c66e1ab1ff34"
   },
   "prefix": "manimonline-offline",
-  "version": "manimonline-offline-0cb4349612c14442",
+  "version": "manimonline-offline-8ecc36e8e3cb4539",
   "assets": [
     "ace/ace.js",
     "ace/mode-dot.js",
@@ -699,7 +699,7 @@
     "examples/vector_field_scene.py": "ba04733b70a463730fbdb4182cbb3fce23a0ad88e8682b1a7195a7566cc7aecc",
     "examples/zoomed_scene.py": "95757ff0a7f61ff80cfd22818a0a72170e4f8f76ea15a6257b8569e290d7c914",
     "fragment-kit.config.json": "ee9b5bff7169e3df1285886291c0ad85b22e35ab361626f68871561eb90a9bb9",
-    "gallery.html": "e1f3494bf6ae1ddcad5845b2e391b374dd671c1ad85de2b15a0ad4e1ce7fc07d",
+    "gallery.html": "f30bb05a8a839286b93cf5f863cdb9480072441627ef4e49bb9e2202e239d802",
     "gallery/covers/anglepaths.png": "90f50fa6497e357e05adfc40b7eb31c0eb3b261297834994a7d8a6444a6d2b6a",
     "gallery/covers/angles.png": "5a231a03051f63deef891364528e0b824623bfbe91cd4d425725cf443d28ad23",
     "gallery/covers/animationtour.png": "86f07685a06316e8b98b22b61525fa21001f926d26b3b4618f52b026b8f12812",
@@ -932,7 +932,7 @@
     "gallery/previews/vectorfields.png": "4dc7d5bc4c6de3ce851c5bf314247f98121ba49d401d137269292db148b974a7",
     "gallery/previews/zoomed.png": "ea3161a35c2a55424126a5a44ca0fdd51de6ddc6b76a7906c609c87a3ce1ed63",
     "icon.svg": "8a2f9761aa953328a47ef5dea3eeb4ce6bd7466aa955be4a52d1e904a3552730",
-    "index.html": "70ba7194053d3a800e232475d5eee65387550c016c70bbc52cdb91cda46e374f",
+    "index.html": "7c1fd3e9673e4e525ad5443dec6f846c692d25f999d2c4103e97c4b0c623feec",
     "manifest.webmanifest": "0c0dd2d286e6b57325b3d720d09ea31e0ec2b6c30b386f1c04a2288745d35b27",
     "src/ai-client.js": "5763f19b514642424d58952f2e1aae55a2a05c61128302f82a95c7a2462cd197",
     "src/app.css": "6998e4116a4233dd40ebfad74a4cd46fad5cbd672ac06c83038d99a7b0901b6b",
