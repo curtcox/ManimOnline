@@ -18,13 +18,13 @@ running full Manim Community. Never claim full Community compatibility.
   a page script tag when that script changes (browsers cache).
 - `src/modl.js`: adapted from curtcox/modl's deployed parser and SVG editor; keep its
   quoting, vocab, image nodes and stored positions compatible.
-- Fragment Kit (`vendor/fragment-kit-v0.5.0/`, immutable pin) supplies URL/document/CID
+- Fragment Kit (`vendor/fragment-kit-v0.7.0/`, immutable pin) supplies URL/document/CID
   handling, HashBin Publish (`src/hashbin/panel.js`), QR codes, drafts, the local library
   (`openLibrary`/`createLibraryPanel`), the scheduler (`src/core/scheduler.js`), shell,
   mobile tabs, gallery filtering, atomic application caching and AI. Upgrade by vendoring a
   newer release, never by editing vendored files. `src/fragment-config.mjs` owns
   three-language validation, legacy readers/writers, share snapshots and bounded
-  shortening. The HashBin SDK v0.4.0 is `vendor/fragment-kit-v0.5.0/vendor/hashbin-sdk-v0.4.0.mjs`
+  shortening. The HashBin SDK v0.4.0 is `vendor/fragment-kit-v0.7.0/vendor/hashbin-sdk-v0.4.0.mjs`
   (plus `vendor/hashbin-cache-v0.4.0.js` for the service worker); `tests/hashbin.test.js`
   checks both against the release SRI hashes.
 - HashBin: saves go through HashBin Publish (no tokens on this shared origin). Preserve
