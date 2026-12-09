@@ -1497,3 +1497,32 @@ DecimalNumber glyphs use real Computer Modern outlines (`tex` in text-outlines.j
 Compact frames send partially drawn bezier outlines as the pooled whole outline plus
 `partial` (renderer `partialCurves` = `_partial_cubics(points, 0, progress)`); keep both in
 sync. Pose/progress keys (`_FRAME_VOLATILE_KEYS`) stay out of pooled bases.
+
+## Ecosystem principles
+
+This repository is part of the 256t ecosystem and follows
+[PRINCIPLES.md](https://github.com/curtcox/Tools-for-pages-with-state-in-URL-fragments/blob/main/PRINCIPLES.md).
+Where these instructions and the principles disagree, the principles win unless a deviation below
+says otherwise. Do not add an undeclared deviation: if a task needs one, ask the owner, and record
+it here once approved (PRINCIPLES.md §13).
+
+### Deviations
+
+From the first audit against the default branch on 2026-12-09. Each entry is backed by evidence in
+this repository; rules not yet checked are listed separately. Remove an entry when it is fixed.
+
+- **§5.4, §5.1** A `?url=<any URL>` link makes the editor fetch source from an arbitrary
+  third-party URL on load (`src/fragment-config.mjs` `kind:'remote'`, `src/editor.js`) and then
+  render it. The CSP is opened to `connect-src https:` for this, and the document is not in the
+  fragment. Plan: limit `?url=` to same-origin gallery paths or require an explicit Load, and steer
+  external sources to CID links.
+- **§5.4 (fleet decision pending)** Opening a link runs the document's code in the sandbox unless the
+  link has `run=0`. This follows Fragment Kit's `run` default (`run: params.get('run') !== '0'` in
+  `core/url-state.js`), which conflicts with §5.4 as written. Plan: the owner decides once for the
+  whole fleet, either to make incoming links wait for an explicit Run or to amend §5.4 to allow
+  sandboxed auto-run.
+- **§3.2.1** The CSP in `index.html` (and `gallery.html`) hard-codes `https://ai.hashbin.page` and the
+  content hosts, so a fork that configures other hosts in `fragment-kit.config.json` must edit HTML.
+  Plan: generate the CSP from the config.
+
+Not yet audited: §5.3, §5.5, §6.2, §6.3, §7.1, §7.6 (Manim/DOT/modl conversions), §10.1, §11.
