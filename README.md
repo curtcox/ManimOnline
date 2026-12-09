@@ -169,7 +169,7 @@ Then open <http://localhost:8000/>. `python3 -m http.server 8000` also works.
 Shared URL/document/CID handling, HashBin Publish, QR codes, drafts, the local library,
 shortening,
 application caching, the shell and mobile tabs, gallery filtering and AI come from the
-immutable [Fragment Kit](vendor/fragment-kit-v0.7.0/) v0.7.0 pin; upgrade by vendoring a
+immutable [Fragment Kit](vendor/fragment-kit-v0.8.1/) v0.7.0 pin; upgrade by vendoring a
 new release, never by editing it. Manim-lite, the renderers, worker isolation and the
 preview media producer belong to this app. [AGENTS.md](AGENTS.md) maps the code and its
 invariants.

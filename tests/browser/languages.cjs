@@ -59,7 +59,7 @@ async function run(engine) {
       return { cid };
     });
     const allow = {'access-control-allow-origin':'*'};
-    await context.route(/\/vendor\/hashbin-sdk-v0\.(?:4|6)\.0\.mjs$/, route => route.fulfill({body:sdk,contentType:'text/javascript'}));
+    await context.route(/\/vendor\/hashbin-sdk-v0\.(?:4|6|7)\.0\.mjs$/, route => route.fulfill({body:sdk,contentType:'text/javascript'}));
     await context.route('https://hashbin.org/**', async route => { throw new Error('Unexpected HashBin path: '+new URL(route.request().url()).pathname); });
     await context.route('https://256t.us/**', async route => {
       const cid = new URL(route.request().url()).pathname.slice(1);

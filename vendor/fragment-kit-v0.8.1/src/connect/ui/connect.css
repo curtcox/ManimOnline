@@ -1,0 +1,16 @@
+.fk-connect { min-width: 0; width: 100%; padding: 12px 0; color: var(--fk-text); }
+.fk-connect h2 { font-size: 1rem; margin: 0 0 8px; }
+.fk-connect h3 { font-size: .9rem; margin: 16px 0 4px; }
+.fk-connect label { display: block; margin: 8px 0; }
+.fk-connect input, .fk-connect select, .fk-connect textarea { display: block; width: 100%; max-width: 100%; margin: 4px 0; padding: 10px; min-height: var(--fk-target, 44px); box-sizing: border-box; color: var(--fk-text); background: var(--fk-panel); border: 1px solid var(--fk-border); border-radius: 6px; }
+.fk-connect button, #fk-connect-consent button { min-height: var(--fk-target, 44px); min-width: var(--fk-target, 44px); margin: 4px; }
+.fk-connect-actions, .fk-connect-paid { display: inline-flex; flex-wrap: wrap; align-items: center; }
+.fk-connect-actions { display: flex; }
+.fk-connect-list { padding-left: 18px; }
+.fk-connect-list li { margin: 8px 0; overflow-wrap: anywhere; }
+.fk-connect pre, .fk-connect-result { white-space: pre-wrap; overflow-wrap: anywhere; word-break: break-word; max-height: 320px; overflow: auto; font-size: .8rem; padding: 8px; margin: 4px 0; border: 1px solid var(--fk-border); }
+.fk-connect p, #fk-connect-consent p, #fk-connect-consent li { overflow-wrap: anywhere; }
+.fk-connect-warning { font-weight: 600; }
+.fk-connect [hidden] { display: none !important; }
+#fk-dba-frame .fk-dba-frame { display: block; width: 100%; border: 0; }
+#fk-dba-frame .fk-dialog-body { display: block; }
