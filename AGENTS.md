@@ -1516,11 +1516,6 @@ this repository; rules not yet checked are listed separately. Remove an entry wh
   render it. The CSP is opened to `connect-src https:` for this, and the document is not in the
   fragment. Plan: limit `?url=` to same-origin gallery paths or require an explicit Load, and steer
   external sources to CID links.
-- **§5.4 (fleet decision pending)** Opening a link runs the document's code in the sandbox unless the
-  link has `run=0`. This follows Fragment Kit's `run` default (`run: params.get('run') !== '0'` in
-  `core/url-state.js`), which conflicts with §5.4 as written. Plan: the owner decides once for the
-  whole fleet, either to make incoming links wait for an explicit Run or to amend §5.4 to allow
-  sandboxed auto-run.
 - **§3.2.1** The CSP in `index.html` (and `gallery.html`) hard-codes `https://ai.hashbin.page` and the
   content hosts, so a fork that configures other hosts in `fragment-kit.config.json` must edit HTML.
   Plan: generate the CSP from the config.
