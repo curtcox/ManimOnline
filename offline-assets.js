@@ -29,7 +29,7 @@
     "https://cdn.jsdelivr.net/pyodide/v0.27.0/full/pillow-10.2.0-cp312-cp312-pyodide_2024_0_wasm32.whl": "f64cf341b63ea818598febda483c44a39babda536f213eb14381c66e1ab1ff34"
   },
   "prefix": "manimonline-offline",
-  "version": "manimonline-offline-64c374a1f19c04ef",
+  "version": "manimonline-offline-1c35b87a8290ed3b",
   "assets": [
     "ace/ace.js",
     "ace/mode-dot.js",
@@ -743,7 +743,7 @@
     "gallery/covers/familybounds.png": "d16aa7308857efb24fbcdb41e52248400564898f8310dd831e493f70e7d3a51c",
     "gallery/covers/familygradient.png": "5712820540e1897b5a44747591b5e7f7e938d7eb3ad0bcbe8aee2a08afad299a",
     "gallery/covers/fieldimage.png": "7378462d854068d794e0aaaeef6a561c3c597ba409d257334250074f40af8b98",
-    "gallery/covers/fingerprints.json": "c00fcf16c317b980cb463d99f9b4cd2f76509f79d78d887111dc7e1c3bd9d9df",
+    "gallery/covers/fingerprints.json": "ee80ad473a4d8100447bb59ade2d10a56ec7206ac9f6a92497162385af08925c",
     "gallery/covers/flash.png": "24479494b57d0b4a307f1e7045972f293d0717c6dd5b718f14f46863d99834f5",
     "gallery/covers/foreground.png": "aa08143eef3f37391094e1b962151a6e8eafe3fd68f8f08ceb5d7bfd4d1f94a3",
     "gallery/covers/formulaparts.png": "5ff76375d489cbda71d5990a55b11a64348499544742dd680ee2d762471c7606",
