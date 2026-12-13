@@ -29,7 +29,7 @@
     "https://cdn.jsdelivr.net/pyodide/v0.27.0/full/pillow-10.2.0-cp312-cp312-pyodide_2024_0_wasm32.whl": "f64cf341b63ea818598febda483c44a39babda536f213eb14381c66e1ab1ff34"
   },
   "prefix": "manimonline-offline",
-  "version": "manimonline-offline-1c35b87a8290ed3b",
+  "version": "manimonline-offline-1ac45f02323421b0",
   "assets": [
     "ace/ace.js",
     "ace/mode-dot.js",
@@ -573,8 +573,8 @@
     "ai-suite.json": "53789afacbe86a56d95598d2712679a87b7b6dbb8104177d2bc5c4c8ccba2241",
     "docs/ai.html": "38768f20505c5da6f030446e96d086e798a92449aee8ce2f9f5a831043b82453",
     "docs/ai.md": "f302349fe9d9801809c523c264cded799b1dc987a84c912c09e3d7758ee29668",
-    "docs/completion.html": "fc5110bba0fd23195993ad25d43dc233fef2252533cef86ede932316307dc01f",
-    "docs/completion.md": "83393bb8882794d5adf386cc578df4a6083b9a86431e6085924466722723e359",
+    "docs/completion.html": "720c80827039fd400c35e088bac31839318fe26a77d076720765057061e8d99b",
+    "docs/completion.md": "7a26cfa69c0c9af762bb854791fe51e0f58c55ee6a30a1e0a815c52989c4d02f",
     "docs/index.html": "8744a653d087d1f1e8b792b61095db5715e4d71734efa0bc12e5d0a617067dc6",
     "docs/index.md": "8a6bc61424da4b7e1624bb784f2885df09ba033c3b06859fbc20e8a2656211de",
     "docs/modl-deep-zoom.html": "1c3c98498366bb160ef6844a962d4cb00b821b72707c2cc079b740a66f6c4385",

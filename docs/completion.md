@@ -47,6 +47,8 @@ repository; see the parity notes in [AGENTS.md](../AGENTS.md).
 
 ## Open work
 
+Tracked in the repository's [TASKS.md](https://github.com/curtcox/ManimOnline/blob/main/TASKS.md).
+
 - The gaps listed under **Known gaps** in [rendering](rendering.md).
 - Live production checks: HashBin Publish save/reload, shortening services and
   deployment behavior.

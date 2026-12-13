@@ -1,0 +1,27 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "cd \"$CLAUDE_PROJECT_DIR\" && [ -f TASKS.md ] || exit 0; tl() { if [ -x node_modules/.bin/tasklines ]; then node_modules/.bin/tasklines \"$@\"; else npx --yes github:curtcox/todo#v0.1.0 \"$@\"; fi; }; tl next --who claude || true",
+            "timeout": 60
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "grep -qE '\"file_path\" *: *\"[^\"]*TASKS\\.md\"' || exit 0; cd \"$CLAUDE_PROJECT_DIR\" || exit 0; tl() { if [ -x node_modules/.bin/tasklines ]; then node_modules/.bin/tasklines \"$@\"; else npx --yes github:curtcox/todo#v0.1.0 \"$@\"; fi; }; tl check --strict TASKS.md >&2 || exit 2",
+            "timeout": 60
+          }
+        ]
+      }
+    ]
+  }
+}
