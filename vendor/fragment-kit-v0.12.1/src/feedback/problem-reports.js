@@ -5,8 +5,14 @@ import { deploymentBase } from '../core/validate.js';
 import { KIT_VERSION } from '../core/version.js';
 
 const DOCUMENT = '[document]';
+const LEFT_OUT = '[message left out: the document could not be read]';
+const UNREADABLE = Symbol('unreadable');
+/** `at name (file:line:column)`, or `name@file:line:column`. */
+const FRAME = /^\s*(?:at (?:async )?(?:[\w$.<>[\] ]+ \()?|[\w$.<>/]*@)[a-z][a-z-]*:\/\/[^\s()]+:\d+:\d+\)?$/;
 const QUOTED = /(["'`“‘])([^\n]{1,200}?)(["'`”’])/g;
 const SHORTEST_LINE = 4, SHORTEST_PHRASE = 10, LONGEST_MESSAGE = 2000;
+
+const framesOnly = stack => typeof stack === 'string' ? stack.split('\n').filter(line => FRAME.test(line)).join('\n') : undefined;
 
 /** Every string in a document, whatever its schema. */
 function* stringsIn(value) {
@@ -78,12 +84,22 @@ export function problemReports(panelContext, { appVersion = null } = {}) {
     });
     return reporter.enabled;
   }
+  /** The open document, null when the app has none, or UNREADABLE when it has one that cannot be read now. */
+  function openDocument() {
+    const source = context.snapshotSource();
+    if (!source) return null;
+    try {
+      const snapshot = source();
+      return snapshot && typeof snapshot.then !== 'function' ? snapshot : UNREADABLE;
+    } catch {
+      return UNREADABLE;
+    }
+  }
   /** The message, and the stack, whose first lines repeat it, without the document. */
   function clean({ message, stack }) {
-    let snapshot = null;
-    try {
-      snapshot = context.snapshotSource()?.() ?? null;
-    } catch { /* A document that cannot be read now: only the client's own removal applies. */ }
+    const snapshot = openDocument();
+    // A broken document is when an error is likeliest to quote it, and there is nothing to compare with.
+    if (snapshot === UNREADABLE) return { message: LEFT_OUT, stack: framesOnly(stack) };
     const cleaned = withoutDocument(message, snapshot);
     if (typeof stack !== 'string') return { message: cleaned };
     const at = stack.indexOf(message), frames = at < 0 ? stack : stack.slice(at + message.length);

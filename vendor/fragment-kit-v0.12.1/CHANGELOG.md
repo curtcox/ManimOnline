@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.12.1 — 2026-12-23
+
+- Fixed: when the open document could not be read (an app's `getSnapshot` threw or returned nothing), an error in
+  a problem report kept whatever it quoted from that document. The report now leaves the message out and keeps
+  only where the error happened. The reader always saw the report before it was sent.
+- The feedback panel loads the kit's QR code only when a reader opens the QR sequence or scans one, not at startup.
+
 ## 0.12.0 — 2026-12-23
 
 - **Report a problem** sends the app's owner a problem report through SubEtha, signed in or not, after the reader

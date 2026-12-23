@@ -16,4 +16,4 @@ Elsewhere, including a copy of this app whose owner takes no reports, the button
 
 ## For the owner of a copy
 
-Set `feedback.problemReports` in `fragment-kit.config.json` to your own SubEtha topic, its public key and your site's address, then run `npm run offline`. See [the kit's guide](https://github.com/curtcox/Tools-for-pages-with-state-in-URL-fragments/blob/v0.12.0/docs/bug-reports.md). Without it there is no **Report a problem** button.
+Set `feedback.problemReports` in `fragment-kit.config.json` to your own SubEtha topic, its public key and your site's address, then run `npm run offline`. See [the kit's guide](https://github.com/curtcox/Tools-for-pages-with-state-in-URL-fragments/blob/v0.12.1/docs/bug-reports.md). Without it there is no **Report a problem** button.

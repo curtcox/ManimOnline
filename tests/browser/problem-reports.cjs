@@ -1,7 +1,7 @@
 /* "Report a problem" as this app sets it up: what a report holds after real use, opened as its owner would. */
 const { chromium, firefox, webkit } = require('playwright');
 const assert = require('node:assert/strict');
-const KIT = '../../vendor/fragment-kit-v0.12.0';
+const KIT = '../../vendor/fragment-kit-v0.12.1';
 const base = process.env.FRAGMENT_KIT_BASE_URL || process.argv[2] || 'http://127.0.0.1:8000/', engine = process.env.BROWSER || 'chromium';
 const PLANTED = ['plantedname', 'planted words typed in', 'sk-planted1234567890abcdef', 'someone@planted.example', 'compressed=', 'doc='];
 const [NAME, TYPED, KEY, EMAIL] = PLANTED;

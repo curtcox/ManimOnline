@@ -60,7 +60,8 @@ the browser, language and screen size, the last steps, the errors shown to the r
 the reader writes. The client removes credentials, addresses, telephone numbers and the like. The kit also removes from
 an error's message whole lines of the open document, and quoted words and phrases found in it. A single unquoted word
 can remain, so an app's messages should quote what they repeat. The console and network logs, screenshots and
-document of the bug report form are never in it.
+document of the bug report form are never in it. When the document cannot be read (`getSnapshot` throws, or returns nothing), the
+whole message is left out, since a broken document is what an error is likeliest to quote.
 
 The kit records which dialogs were opened and which actions failed. Record the app's own steps with a fixed name and
 small facts, **never the document, a file's name or anything typed**:

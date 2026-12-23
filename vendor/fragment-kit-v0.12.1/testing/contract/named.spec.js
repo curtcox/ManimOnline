@@ -26,7 +26,7 @@ async function approve(page) {
   await page.frameLocator(`iframe[title="${FRAME_HOST}"]`).getByRole('button', { name: 'Approve (fake)' }).click();
 }
 /** Another device or account saves `src` under the name. */
-const elsewhere = (page, name, src, by = null) => page.evaluate(async src => { const { computeCID } = await import('./vendor/fragment-kit-v0.12.0/src/index.js'); const { urlState } = await import('./config.js'); const text = urlState.documents.serialize({ src, notes: { theme: 'paper' } }); return { cid: await computeCID(text), text }; }, src)
+const elsewhere = (page, name, src, by = null) => page.evaluate(async src => { const { computeCID } = await import('./vendor/fragment-kit-v0.12.1/src/index.js'); const { urlState } = await import('./config.js'); const text = urlState.documents.serialize({ src, notes: { theme: 'paper' } }); return { cid: await computeCID(text), text }; }, src)
   .then(({ cid, text }) => fakeFrame(page).evaluate(({ name, cid, text, by }) => { const bin = window.fakeServices['hashbin.org']; bin.content.set(cid, { data: new TextEncoder().encode(text), months: 1 }); bin.move(name, cid, by); }, { name, cid, text, by }));
 async function create(page, src) {
   await ready(page); await adapter.edit(page, src);

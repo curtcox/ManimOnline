@@ -9,7 +9,7 @@ const defaultAdapter = {
   share: '#share-open', shareDialog: '#share-dialog', shareLink: '#share-link', qr: '#qr-open', qrDialog: '#qr-dialog',
   librarySave: '#library-save', librarySaveAs: '#library-save-as', libraryOpen: '#library-open', libraryStatus: '#library-status',
   libraryDialog: '#library-dialog', saveAsName: '#library-save-as-name', saveAsConfirm: '#library-save-as-confirm',
-  kitURL: './vendor/fragment-kit-v0.12.0/src/index.js', example: 'welcome', tabs: ['Write', 'Read', 'Ask'], cachePrefix: 'fragment-notes-',
+  kitURL: './vendor/fragment-kit-v0.12.1/src/index.js', example: 'welcome', tabs: ['Write', 'Read', 'Ask'], cachePrefix: 'fragment-notes-',
   configureHashBin: async (context, clientId) => {
     await context.route('**/demo/config.js', async route => {
       const response = await route.fetch();

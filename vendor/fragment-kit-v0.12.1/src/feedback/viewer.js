@@ -2,8 +2,6 @@ import { createDialog, element } from '../ui/dialog.js';
 import { bounded, formatBytes, MAX_BYTES } from '../core/bytes.js';
 import { cid as parseCid, computeCID, isCID } from '../core/cid.js';
 import { loadContent } from '../core/content.js';
-import { QrScanner } from '../qr/scan.js';
-import { createQrSequenceReceiver } from '../qr/sequence.js';
 import { parseReportBundle } from './schema.js';
 import { createReportView } from './report-view.js';
 import { acceptImages } from '../ui/images.js';
@@ -29,8 +27,13 @@ export function createReportViewer({
 } = {}) {
   const ctx = () => resolveContext ? resolveContext() : { config, type, store, getSnapshot, onOpenDocument };
   const contentBase = () => (ctx()?.config ?? config)?.hashbin?.contentBase;
-  const qrScanner = scanner ?? new QrScanner({ document: doc, navigator: nav });
-  const receiver = createQrSequenceReceiver({ maxBytes });
+  let qr = null;
+  /** The QR reader, fetched when a code is first scanned: most readers never scan one, and it is large. */
+  async function loadQr() {
+    const [{ QrScanner }, { createQrSequenceReceiver }] = await Promise.all([import('../qr/scan.js'), import('../qr/sequence.js')]);
+    qr ??= { scanner: scanner ?? new QrScanner({ document: doc, navigator: nav }), receiver: createQrSequenceReceiver({ maxBytes }) };
+    return qr;
+  }
   let cameraController = null, revision = 0, currentReport = null, currentPayload = null, currentCid = null;
 
   const stopCamera = () => {
@@ -133,7 +136,7 @@ export function createReportViewer({
       await loadByCid(directCid);
       return true;
     }
-    const step = receiver.add(trimmed);
+    const { receiver } = await loadQr(), step = receiver.add(trimmed);
     resetQrBtn.hidden = step.total === 0;
     if (!step.accepted && !step.duplicate) {
       setStatus(step.reason || 'Unrecognized QR frame.');
@@ -200,7 +203,7 @@ export function createReportViewer({
     for (const file of files) {
       if (current !== revision) return;
       try {
-        const value = await qrScanner.fromImage(file);
+        const value = await (await loadQr()).scanner.fromImage(file);
         if (!value) {
           setStatus(`No QR code found in ${file.name || 'image'}.`);
           continue;
@@ -216,7 +219,7 @@ export function createReportViewer({
     if (list.length) void scanImageFiles(list);
   };
   resetQrBtn.onclick = () => {
-    receiver.reset();
+    qr?.receiver.reset();
     qrProgress.textContent = '';
     resetQrBtn.hidden = true;
     setStatus('QR sequence scan reset.');
@@ -224,14 +227,17 @@ export function createReportViewer({
   qrCamBtn.onclick = async () => {
     stopCamera();
     cameraController = new AbortController();
+    const { signal } = cameraController;
     const current = ++revision;
     video.hidden = false;
     stopCamBtn.hidden = false;
     setStatus('Point your camera at the QR code sequence…');
     try {
-      await qrScanner.fromCamera(video, {
+      const reader = await loadQr();
+      if (signal.aborted) return;
+      await reader.scanner.fromCamera(video, {
         continuous: true,
-        signal: cameraController.signal,
+        signal,
         onResult: async value => {
           if (current !== revision) return true;
           return handleQrFrameText(value);
@@ -272,7 +278,7 @@ export function createReportViewer({
     destroy() {
       stopCamera();
       revision++;
-      receiver.reset();
+      qr?.receiver.reset();
       ui.destroy();
     },
   });

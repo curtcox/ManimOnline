@@ -179,7 +179,7 @@ test('an unreachable frame fails visibly with no fallback route', async ({ page,
   const probe = await instrument(page, context);
   await ready(page);
   const outcome = await page.evaluate(async () => {
-    const { createServices } = await import('./vendor/fragment-kit-v0.12.0/src/connect/index.js');
+    const { createServices } = await import('./vendor/fragment-kit-v0.12.1/src/connect/index.js');
     const { config } = await import('./config.js');
     const services = await createServices({ config: { ...config, services: { ...config.services, dba: { frame: 'http://127.0.0.1:9/frame/v1/' } } }, frameTimeout: 1500 });
     try { await services.connect({ consented: true }); return 'connected'; } catch (error) { return `${error.code}: ${error.message}`; }

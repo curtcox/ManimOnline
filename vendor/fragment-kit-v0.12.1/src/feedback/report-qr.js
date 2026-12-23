@@ -1,5 +1,4 @@
 import { KIB } from '../core/limits.js';
-import { createQrSequencePlayer } from './qr-player.js';
 import { serializeReport } from './schema.js';
 
 /** Screenshots up to this size go into the QR codes unless the reader says otherwise; more need too many frames. */
@@ -19,22 +18,28 @@ export function createReportQr(context, { buildDraft, screenshots, say }) {
 
   async function refresh() {
     if (area.hidden) return;
-    const { slug, maxBytes } = context.config();
-    player ??= createQrSequencePlayer({
-      container, slug: slug || 'report', onPresetChange: () => { void refresh(); }, document: context.document, window: context.window,
-    });
-    const current = ++revision;
+    const { slug, maxBytes } = context.config(), current = ++revision;
     try {
+      // Fetched when the codes are first shown: most reports are never sent this way.
+      const { createQrSequencePlayer } = await import('./qr-player.js');
+      if (current !== revision) return;
+      player ??= createQrSequencePlayer({
+        container, slug: slug || 'report', onPresetChange: () => { void refresh(); }, document: context.document, window: context.window,
+      });
       const { payload } = await serializeReport(buildDraft(), { maxBytes, omitScreenshots: !include.checked, redact: true });
       if (current === revision) await player.setPayload(payload, { preset: player.presetSelect.value, autoPlay: true });
     } catch (error) {
       if (current === revision) say(error.message);
     }
   }
+  function stop() {
+    revision++;
+    player?.stop();
+  }
   toggle.onclick = () => {
     area.hidden = !area.hidden;
     if (area.hidden) {
-      player?.stop();
+      stop();
       return;
     }
     const shots = screenshots();
@@ -45,5 +50,10 @@ export function createReportQr(context, { buildDraft, screenshots, say }) {
   include.onchange = () => {
     void refresh();
   };
-  return Object.freeze({ button: toggle, area, refresh, stop: () => player?.stop(), destroy: () => player?.destroy() });
+  return Object.freeze({ button: toggle, area, refresh, stop,
+    destroy() {
+      stop();
+      player?.destroy();
+    },
+  });
 }
