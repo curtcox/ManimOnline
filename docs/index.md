@@ -6,6 +6,7 @@ Edit and preview Manim scenes (through the Manim-lite browser subset), Graphviz 
 - [Sharing and QR codes](sharing.md)
 - [Offline use](offline.md)
 - [Optional AI](ai.md)
+- [Report a problem](problem-reports.md)
 - [modl deep zoom](modl-deep-zoom.md)
 - [Completion and acceptance](completion.md)
 

@@ -1,7 +1,8 @@
 import {mountClientAi,aiCallback} from './ai-client.js';
 if(aiCallback()) await new Promise(()=>{});
-import {LocalDrafts,RenderScheduler,HashBinPanel,createShell,mountMobileTabs,createShareDialog,createQrDialog,readResponse,text,openLibrary,createLibraryPanel} from '../vendor/fragment-kit-v0.8.1/src/index.js';
+import {LocalDrafts,RenderScheduler,HashBinPanel,createShell,mountMobileTabs,createShareDialog,createQrDialog,readResponse,text,openLibrary,createLibraryPanel,showFailure,recordStep} from '../vendor/fragment-kit-v0.12.0/src/index.js';
 import {config,type,urlState,HashBinDocuments,HashBinStore,ShareLinks,ShareClient,LZString,fromDocument,loadHashBinSDK} from './fragment-config.mjs';
+import {mountPhoneToolbar} from './phone-toolbar.js';
 import {initOffline} from './offline-client.mjs';
 Object.assign(globalThis,{HashBinDocuments,HashBinStore,ShareLinks,ShareClient,LZString,loadHashBinSDK});
 const legacyControls=['shareurl','shorten-share','share-status','hashbin-save','hashbin-cid','hashbin-load','hashbin-status','hashbin-dialog','offline-status','offline-action','view-tabs'].map(id=>document.getElementById(id));
@@ -17,12 +18,14 @@ const workspace=document.createElement('main');workspace.id='workspace';
 for(const id of ['editor-toggle','editor','splitter','review','status'])workspace.append(document.getElementById(id));
 document.body.append(workspace);shell.status.append(document.getElementById('status'));
 document.querySelector('.github-fork-ribbon-wrapper')?.remove();
+shell.toolbar.hidden=false; // The kit hides a toolbar it made without actions.
 shell.toolbar.append(document.querySelector('.render-controls.phone-bar'),document.getElementById('type-indicator'));
 const shareButton=document.getElementById('share');shell.toolbar.append(shareButton);
 const qrButton=document.createElement('button');qrButton.id='qr';qrButton.textContent='QR';shell.toolbar.append(qrButton);
 const tabBar=document.createElement('div');tabBar.id='panel-tabs';shell.toolbar.prepend(tabBar);
 let tabs;
-const resizeWorkspace=()=>document.documentElement.style.setProperty('--workspace-top',(shell.header.getBoundingClientRect().bottom)+'px');
+// A collapsed header floats over the workspace, and on a phone the toolbar sits under the header.
+const resizeWorkspace=()=>document.documentElement.style.setProperty('--workspace-top',Math.max(shell.header.classList.contains('fk-collapsed')?0:shell.header.getBoundingClientRect().bottom,shell.header.contains(shell.toolbar)?0:shell.toolbar.getBoundingClientRect().bottom)+'px');
 new ResizeObserver(resizeWorkspace).observe(shell.header);new ResizeObserver(resizeWorkspace).observe(document.body);new ResizeObserver(resizeWorkspace).observe(shell.toolbar);
 let aiUI=null,aiHold=false;
 let autoRun=true,navigationRevision=0,applying=false,qrSave=false,libraryPanel=null;
@@ -250,7 +253,7 @@ let autoRun=true,navigationRevision=0,applying=false,qrSave=false,libraryPanel=n
       }
       // Typing marks unsaved work; loads and saves clear it, so links never silently replace it.
       const drafts = new LocalDrafts({storage:storage('localStorage'),key:'manimonline:draft'});
-      const library=await openLibrary({config,type}).catch(error=>{show_error(error);return null;});
+      const library=await openLibrary({config,type}).catch(error=>{show_error(error,'Opening the library');return null;});
       if(library)libraryPanel=createLibraryPanel({library,store:hashbinStore,urlState,getSnapshot:()=>type.normalize(sourceSnapshot()),getFingerprint:currentShareFingerprint,container:shell.toolbar,drafts,
         onLoad:doc=>{applyLoadedSource(doc,null,{cancel:false,run:false});hashbinPanel.status.textContent='Library revision loaded — press Render.';}});
       drafts.mount(shell.drawer.body, snapshot => { applyLoadedSource(snapshot); void libraryPanel?.opened(snapshot,{record:false}); });
@@ -323,9 +326,14 @@ let autoRun=true,navigationRevision=0,applying=false,qrSave=false,libraryPanel=n
           });
           if (revision !== renderRevision || player !== snapshotPlayer) return;
           saveBlob(blob, `manim.${format}`);
+          recordStep('downloaded', { format });
           exportStatus.textContent = `${label} downloaded.`;
         } catch (error) {
-          if (revision === renderRevision) exportStatus.textContent = error.name === 'AbortError' ? 'Video export cancelled.' : error.message;
+          if (revision === renderRevision) {
+            if (error.name === 'AbortError') exportStatus.textContent = 'Video export cancelled.';
+            // A browser without a video encoder is a limit its message explains.
+            else showFailure(exportStatus, /^(?:This browser cannot|Video export (?:needs|requires))/.test(error.message) ? Object.assign(error, { expected: true }) : error, { doing: 'Exporting the video' });
+          }
         } finally {
           videoExport = null;
           downloadBtn.textContent = 'Download';
@@ -363,9 +371,10 @@ let autoRun=true,navigationRevision=0,applying=false,qrSave=false,libraryPanel=n
           const blob = await ManimExport.png(source, pixelWidth, pixelHeight);
           if (revision !== renderRevision || player !== snapshotPlayer) return;
           saveBlob(blob, 'manim.png');
+          recordStep('downloaded', { format: 'png' });
           exportStatus.textContent = 'PNG downloaded.';
         } catch (error) {
-          if (revision === renderRevision) exportStatus.textContent = error.message;
+          if (revision === renderRevision) showFailure(exportStatus, error, { doing: 'Exporting the frame' });
         } finally {
           exportingPNG = false;
           downloadBtn.removeAttribute('aria-busy');
@@ -385,7 +394,9 @@ let autoRun=true,navigationRevision=0,applying=false,qrSave=false,libraryPanel=n
       document.getElementById('modl-reset-view').addEventListener('click', () => modlPreview?.resetView());
       frameFormat.addEventListener('change', () => { exportStatus.textContent = ''; });
       // Scenes, including ones from links, render in HashBin's opaque-origin sandbox.
+      let sceneStarted = false; // Python is up and has the scene, so an error from it is the scene's own.
       const manimClient = new ManimClient({ workerFactory: ManimSandbox.factory(), onStatus: text => {
+        sceneStarted = text === 'Rendering animation…';
         pyodideStatus.textContent = text;
         pyodideStatus.className = 'loading';
       }});
@@ -394,7 +405,7 @@ let autoRun=true,navigationRevision=0,applying=false,qrSave=false,libraryPanel=n
       const exampleLoader = new ExampleLoader({
         fetchSource:async url=>{const response=await fetch(url);if(!response.ok)return response;const source=text(await readResponse(response,config.maxBytes));return {ok:true,text:async()=>source};},
         onStatus: message => { exampleStatus.textContent = message; },
-        onError: error => { exampleStatus.textContent = error.message; },
+        onError: error => { showFailure(exampleStatus, error, { doing: 'Loading the example' }); },
         onLoad: (source, example) => {
           drafts.opened();savedHashbin = null;rendererMode.value='auto';autoRun=true;
           showVideoLink(globalThis.VideoLinks?.examples[example.id]);
@@ -485,7 +496,9 @@ let autoRun=true,navigationRevision=0,applying=false,qrSave=false,libraryPanel=n
         }
       }
 
-      function show_error(e) {
+      // `doing` names what failed when it may be a defect. Errors in the person's own source have none, so
+      // they are neither recorded nor offered as a report.
+      function show_error(e, doing) {
         console.error(e);
         show_status("error", 500);
         reviewer.classList.remove("working");
@@ -494,7 +507,8 @@ let autoRun=true,navigationRevision=0,applying=false,qrSave=false,libraryPanel=n
         while (errorEl.firstChild) {
           errorEl.removeChild(errorEl.firstChild);
         }
-        errorEl.appendChild(document.createTextNode(message));
+        if (doing && e.message) showFailure(errorEl, e, { doing });
+        else errorEl.appendChild(document.createTextNode(message));
       }
 
       function clearError() {
@@ -619,7 +633,8 @@ let autoRun=true,navigationRevision=0,applying=false,qrSave=false,libraryPanel=n
           reviewer.append(wrapper);
           updateState();
           show_status('done', 500);
-        } catch (error) { show_error(error); }
+          recordStep('drew the diagram', { type: 'modl', finished: true });
+        } catch (error) { recordStep('drew the diagram', { type: 'modl', finished: false }); show_error(error); }
       }
 
       function renderGraphviz() {
@@ -628,7 +643,8 @@ let autoRun=true,navigationRevision=0,applying=false,qrSave=false,libraryPanel=n
         reviewer.classList.remove("error");
 
         show_status("rendering...");
-        Viz.instance().then(function (viz) {
+        let engineReady = false;
+        Viz.instance().then(viz => { engineReady = true; return viz; }).then(function (viz) {
           if (revision !== renderRevision) return;
           let dotContent = editor.getSession().getDocument().getValue();
           let options = {
@@ -649,10 +665,11 @@ let autoRun=true,navigationRevision=0,applying=false,qrSave=false,libraryPanel=n
             updateGraphvizOutput(result);
           }
         }).catch((err) => {
-          if (revision === renderRevision) show_error(err);
+          if (revision === renderRevision) show_error(err, engineReady ? undefined : 'Starting Graphviz');
         }).finally(() => {
           if (revision !== renderRevision) return;
           reviewer.classList.remove("working");
+          recordStep('drew the diagram', { type: 'graphviz', finished: !reviewer.classList.contains('error') });
           if (!reviewer.classList.contains("error")) show_status("done", 500)
         });
       }
@@ -664,6 +681,9 @@ let autoRun=true,navigationRevision=0,applying=false,qrSave=false,libraryPanel=n
         reviewer.classList.add('working');
         setRenderBusy(true);
         show_status('rendering Manim…');
+        const started = performance.now(), ran = finished => recordStep('ran the scene', { finished, ms: Math.round(performance.now() - started) });
+        let sceneDone = false;
+        sceneStarted = false;
         try {
           const code = editor.getSession().getDocument().getValue();
           const sceneName = sceneNameInput.value.trim();
@@ -706,7 +726,9 @@ let autoRun=true,navigationRevision=0,applying=false,qrSave=false,libraryPanel=n
             option.value = name;
             return option;
           }));
+          sceneDone = true;
           updateManimOutput(sceneData);
+          ran(true);
           window.dispatchEvent(new Event('manim-rendered'));
           pyodideStatus.textContent = 'Python ready';
           pyodideStatus.className = 'ready';
@@ -715,7 +737,10 @@ let autoRun=true,navigationRevision=0,applying=false,qrSave=false,libraryPanel=n
           if (revision !== renderRevision || error.name === 'AbortError') return;
           pyodideStatus.textContent = 'Render failed';
           pyodideStatus.className = '';
-          show_error(error);
+          ran(false);
+          // What Python, a formula or a Typst document reports is the scene's own, as is taking too long.
+          const own = !sceneDone && (sceneStarted || /^(?:MathTex|Typst|Preview is|Render timed out)/.test(error.message)) && !/could not load/.test(error.message);
+          show_error(error, own ? undefined : 'Rendering the scene');
         } finally {
           if (revision === renderRevision) {
             reviewer.classList.remove('working');
@@ -766,7 +791,7 @@ let autoRun=true,navigationRevision=0,applying=false,qrSave=false,libraryPanel=n
           svgXmlToImage(resultWithPNGHeader, function (err, image) {
             if (revision !== renderRevision) return;
             if (err) {
-              show_error(err)
+              show_error(new Error('The image could not be drawn.'), 'Drawing the image')
               return
             }
             image.setAttribute("title", "diagram");
@@ -872,7 +897,7 @@ let autoRun=true,navigationRevision=0,applying=false,qrSave=false,libraryPanel=n
         if(!initial&&lastOpened===href)return;lastOpened=href;
         aiUI?.cancel();const revision=++navigationRevision;urlState.cancel();scheduler.cancel();exampleLoader.cancel();invalidateRender();libraryPanel?.cancelLoad();
         try{
-          const intent=urlState.parse(href);autoRun=intent.run;
+          const intent=urlState.parse(href);autoRun=intent.run;recordStep('opened a scene or diagram',{from:intent.kind});
           document.body.classList.toggle('presentation',new URL(href).searchParams.has('presentation')||Boolean(intent.view));
           if(intent.kind==='publish'){
             const result=await hashbinStore.published(intent.hash);if(revision!==navigationRevision)return;
@@ -896,12 +921,14 @@ let autoRun=true,navigationRevision=0,applying=false,qrSave=false,libraryPanel=n
             const query=new URL(href);query.searchParams.delete('url');query.hash=encodeURIComponent(source);
             const doc=urlState.parse(query.href).doc;applyLoadedSource(doc,null,{run:intent.run,cancel:false});void libraryPanel?.opened(doc,{kind:'link'});
           }else if(initial){rendererMode.value='auto';detectAndUpdateType();void libraryPanel?.opened(sourceSnapshot(),{record:false});if(autoRun&&!aiHold)render();}
-        }catch(error){if(revision===navigationRevision){show_error(error);hashbinPanel.status.textContent=error.message;}}
+        }catch(error){if(revision===navigationRevision){show_error(error,'Opening the link');hashbinPanel.status.textContent=error.message;}}
       }
       globalThis.ManimOnline={editor,snapshot:sourceSnapshot,openURL,render};
       aiUI=await mountClientAi({config,type,urlState,getSnapshot:()=>type.normalize(sourceSnapshot()),getFingerprint:currentShareFingerprint,container:shell.drawer.body,toolbar:shell.toolbar,status:show_status,onApply:doc=>{aiHold=true;const pref=doc.manim.autorun;applyLoadedSource(doc,null,{run:false,write:false,fromAi:true});autoRun=pref;drafts.attempt(sourceSnapshot(),true);updateState();show_status('Change accepted — press Render animation.');void libraryPanel?.opened(doc,{record:false});}});
       document.body.dataset.ready='true';
       hashbinStore.retireLegacyTokens().catch(()=>{});
       initOffline(shell);
+      mountPhoneToolbar({header:shell.header,toolbar:shell.toolbar,menu:shell.drawer.body,keep:'#ask-open, #panel-tabs, .render-controls'});
+      new ResizeObserver(resizeWorkspace).observe(shell.toolbar);resizeWorkspace();
       await openURL(location.href,{initial:true});
     })(document);

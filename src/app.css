@@ -27,3 +27,6 @@ body.presentation #panel-tabs,body.presentation #splitter,body.presentation #edi
 .fk-compact #panel-tabs{display:contents}.fk-compact .render-controls{display:contents!important}.fk-compact #type-indicator{margin-right:0}@media(max-width:767px){.fk-compact #type-indicator{display:none}}
 
 .fk-status>#status{position:static!important;display:block!important;color:var(--fk-text)}
+/* The header stays one row; its toolbar wraps inside it. src/phone-toolbar.js moves that under the header on a phone. */
+.fk-header.fk-compact{flex-wrap:nowrap!important}.fk-header.fk-compact>.fk-brand{flex:none}.fk-header.fk-compact>.fk-toolbar{flex-basis:0;min-width:0}
+@media(max-width:767px){.fk-header.fk-compact>.fk-brand{flex:0 1 auto}.fk-header.fk-compact>.fk-toolbar{display:none}.fk-header+.fk-toolbar{display:flex;gap:4px;padding:4px 8px}.fk-header+.fk-toolbar button{padding:5px 8px;font-size:14px}.fk-header+.fk-toolbar .fk-tabs{gap:4px}.fk-header+.fk-toolbar .wide-only{display:none}.fk-header+.fk-toolbar .render-controls{display:flex;gap:4px;margin-left:auto}#render-animation:disabled{display:none}}
