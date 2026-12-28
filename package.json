@@ -21,6 +21,6 @@
   "devDependencies": {
     "@playwright/test": "1.64.1",
     "playwright": "1.64.1",
-    "todo": "github:curtcox/todo#v0.1.0"
+    "todo": "github:curtcox/todo#v0.2.0"
   }
 }

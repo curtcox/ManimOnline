@@ -1,6 +1,6 @@
 # Manim Online: work
 
-The work list for this repository, in [Tasklines](https://github.com/curtcox/todo/blob/v0.1.0/docs/formats/tasklines.md):
+The work list for this repository, in [Tasklines](https://github.com/curtcox/todo/blob/v0.2.0/docs/formats/tasklines.md):
 the only record of what is done and what is left. [docs/completion.md](docs/completion.md) holds the
 acceptance gates and parity measurements; [docs/rendering.md](docs/rendering.md) the supported features
 and known gaps (a scene that runs in Community 0.22 but fails here is a compatibility bug). The
