@@ -151,6 +151,11 @@ an episode link to that chapter too. Scripts, snippets and production tooling ar
 | 11 | [Rebuilding an Engine to Match Manim](https://www.youtube.com/watch?v=Pjdinan5Xcg&list=PLXaiuWr3VAhk) |
 | 12 | [Links That Carry Code: Compression, Hashes and QR Codes](https://www.youtube.com/watch?v=u7ArYmhyNxE&list=PLXaiuWr3VAhk) |
 
+## Not tried on real hardware
+
+The browser tests run Chromium, Firefox and WebKit on a server. The released Safari and Firefox, real phones, and
+what happens offline when a browser clears stored files to free space were not tried. If you see a problem there, please open an issue.
+
 ## Development
 
 The site is buildless: serve the checkout as static files. Node 22.12+ and `npm ci` are
