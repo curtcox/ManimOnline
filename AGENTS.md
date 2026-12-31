@@ -1502,28 +1502,44 @@ sync. Pose/progress keys (`_FRAME_VOLATILE_KEYS`) stay out of pooled bases.
 
 Work is tracked in [TASKS.md](TASKS.md), a
 [Tasklines](https://github.com/curtcox/todo/blob/v0.2.0/docs/formats/tasklines.md) list:
-the only record of what is done, in progress and left.
+the record of what is done, in progress and left.
+todospace.org holds its unfinished tasks too, in the queue `manimonline` of the
+owner's organization, and gives them out; a sync copies changes each way.
 Plans in `todo/` hold the design; their tasks link to them.
 Run the command line as `npx tasklines` (below as `tl`).
 Use it instead of editing the list by hand when it can make the change: its edits are read back and refused if anything else would change.
 
-1. At the start, `tl next --who claude` lists what you can do (a hook prints it).
-   `tl show REF` explains a task.
-2. Before working on a listed task, claim it: `tl start REF --who claude`. Commit
-   the claim on its own.
+The owner's machine has todospace's command line signed in as `../todospace-instance/ts` (below as
+`ts`; `ts help OPERATION` shows its flags).
+
+1. See that nobody here holds a task: `ts leases`. Sessions on one machine share a sign-in, and it
+   holds one task at a time. Then take one, offering only what an agent can do:
+   `ts ask --queues manimonline --input '{"status":{"capabilities":["js","tests","docs"]}}'`.
+   `tl show REF` explains a task, and `tl next --who claude` (a hook prints it) lists what there is.
+   Don't claim it with `tl start`: the sync marks it in progress.
+2. Send `ts heartbeat` at least every 20 minutes while you work. Give back what has to wait, or
+   needs the owner, with `ts release --reason "…"`, and don't ask again in that session: it may be
+   given to you again.
 3. Add a note for the next session only when there is something it needs:
    `tl note REF "…"`, one line.
-4. Finish with evidence, in the commit with the work: `tl done REF --note "…"`.
-   Or give it back with a reason: `tl release REF --who claude --note "…"`. Name
-   the task's `^id` in the commit message.
-5. New work found along the way: `tl add "Title" [fields]`, with `after:` or
-   `needs:` if it waits on something. Don't start it unless asked.
+4. Finish with evidence: commit the work, naming the task's `^id` in the message, then
+   `ts report_done` with that commit and a short note. The note goes into TASKS.md, which is public.
+5. Sync before you push: `ts sync "$PWD/TASKS.md" --queue manimonline`. Look at the diff, and commit TASKS.md with
+   `TASKS.md.sync.json`. It exits with 1 while it lists tasks it can't send; that is no failure.
+   When both sides changed something, ask the owner rather than choose with `--prefer`.
+6. New work found along the way: `tl add "Title" [fields]`, with `after:` or `needs:` if it
+   waits on something; the sync sends it. Don't start it unless asked.
+
+Without that sign-in, when todospace.org can't be reached, or for a task the sync lists as not
+reported, work from the list alone: `tl start REF --who claude`, committed on its own, then
+`tl done REF --note "…"` in the commit with the work, or `tl release REF --who claude --note "…"`.
+Say that it is still to be synced.
 
 - When the owner answers a decision task in a session, tick it and quote the answer. "Not now"
   is an answer too: `tl defer REF --until DATE`, or `--after NAME` for what it waits for.
 - `[/]` means someone is working on it now. When work stops, release it and say what is left.
 - Put notes in single quotes, or the shell replaces `$` and backquotes.
-- Never tick a task assigned to someone else, or tagged `#external`; add a note
+- Never finish a task assigned to someone else, or tagged `#external`, in either place; add a note
   instead. Tasks needing secrets, dashboards, payment or legal decisions are
   `who:curt`: prepare what can be prepared in code, then say what is left.
 - Never use `--force` to get past a refusal without saying why in a note.
