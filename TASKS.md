@@ -18,8 +18,10 @@ declared deviations.
 ## Open work
 
 - [x] Video series: thirteen episodes published on YouTube ^video-series
-- [ ] Live production checks: HashBin Publish save and reload, shortening services, deployment behavior ^live-checks needs:ops who:curt
-- [ ] Real-browser coverage: Safari and Firefox releases, native phones, offline disconnection and eviction ^browser-coverage needs:ops who:curt
+- [ ] Live production checks: HashBin Publish save and reload, shortening services, deployment behavior ^live-checks who:claude
+  Owner 2026-12-31 (asked in session): agents may do this, production steps included. Limits: at most $25 in total across all repositories, from credit already there; never add money; no test that trips the emergency brake; the owner approves sign-ins. Hand back what only the owner can do.
+- [-] Real-browser coverage: Safari and Firefox releases, native phones, offline disconnection and eviction ^browser-coverage needs:ops who:curt
+  Owner 2026-12-31 (asked in session): close the small device checks and say in the docs what has not been tried on real hardware. A bug report reopens it.
 
 ## Ecosystem principles
 
@@ -44,3 +46,5 @@ its deviation from AGENTS.md in the same commit.
   Fragment Kit v0.12.0's report with this app's steps and errors; docs/problem-reports.md says what is sent. In Chromium: unit 170/170, contracts 84 passed (problem reports ran on desktop and phone), and tests/browser/problem-reports.cjs opens a sealed report sent signed out and finds no source, name, key or address in it. Off until the owner makes a topic (subetha reports init @you/manim-reports) and sets feedback.problemReports in fragment-kit.config.json.
   CI passed on 11c3651 in Chromium, Firefox and WebKit. Its Pages deploy failed because GitHub listed no artifact right after storing it.
   Now on Fragment Kit v0.12.1: an error's message is left out of a report when the open document cannot be read.
+- [ ] Say in the docs what has not been tried on real hardware: released Safari and Firefox, phones, and offline eviction ^untested-hardware who:claude needs:docs
+  Owner 2026-12-31 (asked in session): close the small device checks and say in the docs what has not been tried on real hardware. A bug report reopens it.
