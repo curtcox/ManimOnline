@@ -13,7 +13,7 @@
     "deployments": {
       "https://manim.hashbin.page/": {
         "connection": "host",
-        "host": "https://ai.hashbin.page/fleet-v0.4.3/"
+        "host": "https://ai.hashbin.page/fleet-v0.4.3-2026-12/"
       },
       "https://curtcox.github.io/ManimOnline/": {
         "connection": "direct"
@@ -41,45 +41,31 @@
     },
     "models": [
       {
-        "ref": "openai:gpt-4.1-mini-2025-04-14",
-        "name": "GPT-4.1 mini",
+        "ref": "openai:gpt-6-luna",
+        "name": "GPT-6 Luna",
         "capabilities": [
           "generate",
           "decide"
         ],
         "destination": "OpenAI",
-        "pinned": true,
+        "pinned": false,
         "prices": {
-          "input": 0.4,
-          "output": 1.6
+          "input": 0.1,
+          "output": 0.5
         }
       },
       {
-        "ref": "openai:gpt-4.1-2025-04-14",
-        "name": "GPT-4.1",
+        "ref": "openai:gpt-6.2-sol",
+        "name": "GPT-6.2 Sol",
         "capabilities": [
           "generate",
           "decide"
         ],
         "destination": "OpenAI",
-        "pinned": true,
+        "pinned": false,
         "prices": {
           "input": 2,
-          "output": 8
-        }
-      },
-      {
-        "ref": "openai:gpt-4o-mini-2024-07-18",
-        "name": "GPT-4o mini",
-        "capabilities": [
-          "generate",
-          "decide"
-        ],
-        "destination": "OpenAI",
-        "pinned": true,
-        "prices": {
-          "input": 0.15,
-          "output": 0.6
+          "output": 10
         }
       }
     ]
