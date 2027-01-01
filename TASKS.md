@@ -28,10 +28,12 @@ declared deviations.
 One task per declared deviation's plan (AGENTS.md, "Deviations"). When a task is done, remove
 its deviation from AGENTS.md in the same commit.
 
-- [ ] Limit `?url=` to same-origin gallery paths or require an explicit Load, and steer external sources to CID links ^remote-url
+- [x] Limit `?url=` to same-origin gallery paths or require an explicit Load, and steer external sources to CID links ^remote-url done:2027-01-01
   §5.4, §5.1. A `?url=` link fetches and renders source from any URL on load; the CSP allows `connect-src https:` for it.
-- [ ] Generate the CSP in `index.html` and `gallery.html` from `fragment-kit.config.json` ^csp-config
+  Done: Done 2026-12-31: a ?url= link loads this site's own files at once; for any other site the editor names the address and fetches nothing until the reader presses Load (src/remote-source.js). Tested in chromium, firefox and webkit. connect-src stays https: for it.
+- [x] Generate the CSP in `index.html` and `gallery.html` from `fragment-kit.config.json` ^csp-config done:2027-01-01
   §3.2.1. It hard-codes `https://ai.hashbin.page` and the content hosts, so a fork must edit HTML.
+  Done: Done 2026-12-31: scripts/csp.mjs writes both policies from scripts/csp.json and the hosts in fragment-kit.config.json; npm run check refuses a stale page.
 - [ ] Audit §5.3, §5.5, §6.2, §6.3, §7.1, §7.6 (Manim/DOT/modl conversions), §10.1 and §11 ^audit-rest
 
 ## Diagnostics
