@@ -214,6 +214,7 @@
     "src/text-outlines.json",
     "src/manim-sandbox.js",
     "src/phone-toolbar.js",
+    "src/remote-source.js",
     "src/manim-client.js",
     "src/manim-renderer.js",
     "src/manim-player.js",

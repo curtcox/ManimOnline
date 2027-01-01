@@ -1,0 +1,30 @@
+{
+  "index.html": {
+    "default-src": "'self'",
+    "script-src": "'self' '{sandboxBootstrapHash}' blob: https://cdnjs.cloudflare.com/ajax/libs/lz-string/1.5.0/ https://cdn.jsdelivr.net/npm/mathjax@3.2.2/ https://cdn.jsdelivr.net/npm/@myriaddreamin/ 'wasm-unsafe-eval'",
+    "style-src": "'self' 'unsafe-inline'",
+    "img-src": "'self' data: blob: https:",
+    "media-src": "'self' data: blob:",
+    "font-src": "'self' data: https://cdn.jsdelivr.net",
+    "connect-src": "'self' https: data: blob:",
+    "worker-src": "'self' blob:",
+    "frame-src": "{ai}",
+    "object-src": "'none'",
+    "base-uri": "'self'",
+    "form-action": "'none'"
+  },
+  "gallery.html": {
+    "default-src": "'self'",
+    "script-src": "'self' https://cdnjs.cloudflare.com/ajax/libs/lz-string/1.5.0/ https://cdn.jsdelivr.net/npm/mathjax@3.2.2/ https://cdn.jsdelivr.net/npm/@myriaddreamin/ 'wasm-unsafe-eval'",
+    "style-src": "'self' 'unsafe-inline'",
+    "img-src": "'self' data: blob: https:",
+    "media-src": "'self' data: blob:",
+    "font-src": "'self' data: https://cdn.jsdelivr.net",
+    "connect-src": "'self' https: data: blob:",
+    "worker-src": "'self' blob:",
+    "frame-src": "{ai}",
+    "object-src": "'none'",
+    "base-uri": "'self'",
+    "form-action": "'none'"
+  }
+}

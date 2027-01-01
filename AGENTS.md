@@ -67,7 +67,12 @@ running full Manim Community. Never claim full Community compatibility.
   the invariants they cover. The Markdown files under `examples/` describe the broader
   Manim API and do not imply browser support.
 
+The security policies in `index.html` and `gallery.html` are generated: edit `scripts/csp.json` (or the hosts in
+`fragment-kit.config.json`), then run `node scripts/csp.mjs` before the offline manifest.
+
 ## URL identity and draft recovery
+
+A `?url=` link loads this site's own files at once. For any other site the editor asks first (`src/remote-source.js`).
 
 Explicit program, source, example and CID URLs always load their document, independent of
 browser drafts. Never gate URL loading on a replacement confirmation. The bare homepage
@@ -1560,13 +1565,6 @@ it here once approved (PRINCIPLES.md §13).
 From the first audit against the default branch on 2026-12-09. Each entry is backed by evidence in
 this repository; rules not yet checked are listed separately. Remove an entry when it is fixed.
 
-- **§5.4, §5.1** A `?url=<any URL>` link makes the editor fetch source from an arbitrary
-  third-party URL on load (`src/fragment-config.mjs` `kind:'remote'`, `src/editor.js`) and then
-  render it. The CSP is opened to `connect-src https:` for this, and the document is not in the
-  fragment. Plan: limit `?url=` to same-origin gallery paths or require an explicit Load, and steer
-  external sources to CID links. Task: `^remote-url`.
-- **§3.2.1** The CSP in `index.html` (and `gallery.html`) hard-codes `https://ai.hashbin.page` and the
-  content hosts, so a fork that configures other hosts in `fragment-kit.config.json` must edit HTML.
-  Plan: generate the CSP from the config. Task: `^csp-config`.
+None known.
 
 Not yet audited: §5.3, §5.5, §6.2, §6.3, §7.1, §7.6 (Manim/DOT/modl conversions), §10.1, §11. Task: `^audit-rest`.

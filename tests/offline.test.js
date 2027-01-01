@@ -53,3 +53,9 @@ test('cold cross-origin script loads remain verifiable without credentials',asyn
  assert.equal(await(await h.runtime.respond(url)).text(),'runtime');
  assert.equal(h.calls.length,1);
 });
+test('every file an offline module imports is offline too',()=>{
+ const path=require('node:path');let imports=0;
+ for(const file of Assets.assets.filter(file=>/^src\/.*\.m?js$/.test(file)))
+  for(const [,name]of fs.readFileSync(file,'utf8').matchAll(/(?:\bfrom\s*|\bimport\s*\(?\s*)['"](\.{1,2}\/[^'"?]+)/g)){imports++;const target=path.posix.join(path.posix.dirname(file),name);assert.ok(Assets.assets.includes(target),file+' imports '+target);}
+ assert.ok(imports>10);
+});

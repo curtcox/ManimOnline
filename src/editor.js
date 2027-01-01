@@ -4,6 +4,7 @@ import {LocalDrafts,RenderScheduler,HashBinPanel,createShell,mountMobileTabs,cre
 import {config,type,urlState,HashBinDocuments,HashBinStore,ShareLinks,ShareClient,LZString,fromDocument,loadHashBinSDK} from './fragment-config.mjs';
 import {mountPhoneToolbar} from './phone-toolbar.js';
 import {initOffline} from './offline-client.mjs';
+import {remoteSource,askToLoad} from './remote-source.js';
 Object.assign(globalThis,{HashBinDocuments,HashBinStore,ShareLinks,ShareClient,LZString,loadHashBinSDK});
 const legacyControls=['shareurl','shorten-share','share-status','hashbin-save','hashbin-cid','hashbin-load','hashbin-status','hashbin-dialog','offline-status','offline-action','view-tabs'].map(id=>document.getElementById(id));
 const shell=createShell({config});
@@ -893,6 +894,7 @@ let autoRun=true,navigationRevision=0,applying=false,qrSave=false,libraryPanel=n
       tabs=mountMobileTabs({desktop:true,container:tabBar,panels:[{label:'Code',panel:editorElement},{label:'Preview',panel:reviewElement}],onChange:index=>{isCollapsed=index===1;editorElement.classList.remove('collapsed');reviewElement.classList.remove('expanded');optionsElement.classList.remove('expanded');toggleBtn.classList.toggle('collapsed',isCollapsed);splitter.style.display='';splitter.style.opacity='';updatePanelSizes(currentSplitPercentage);updateToggleLabel();resizeWorkspace();requestAnimationFrame(()=>{editor.resize();resizeSVG();});}});
       if(mobileLayout.matches)tabs.select(1);
       let lastOpened;
+      function openDefault(){rendererMode.value='auto';detectAndUpdateType();void libraryPanel?.opened(sourceSnapshot(),{record:false});if(autoRun&&!aiHold)render();}
       async function openURL(href,{initial=false}={}) {
         if(!initial&&lastOpened===href)return;lastOpened=href;
         aiUI?.cancel();const revision=++navigationRevision;urlState.cancel();scheduler.cancel();exampleLoader.cancel();invalidateRender();libraryPanel?.cancelLoad();
@@ -916,11 +918,14 @@ let autoRun=true,navigationRevision=0,applying=false,qrSave=false,libraryPanel=n
             const doc=await hashbinStore.load(intent.cid);if(revision!==navigationRevision)return;
             applyLoadedSource(doc,intent.cid,{run:intent.run,cancel:false});hashbinPanel.status.textContent='Loaded from HashBin.';void libraryPanel?.opened(doc,{kind:'cid',source:intent.cid});
           }else if(intent.kind==='remote'){
-            const response=await fetch(intent.url);if(!response.ok)throw Error('Source load failed (HTTP '+response.status+').');
+            const target=remoteSource(intent.url,href);
+            if(!target.own&&!await askToLoad(target)){if(revision===navigationRevision){hashbinPanel.status.textContent='Nothing was loaded from '+target.host+'.';if(initial)openDefault();}return;}
+            if(revision!==navigationRevision)return;
+            const response=await fetch(target.href,{credentials:'omit',redirect:target.own?'error':'follow'});if(!response.ok)throw Error('Source load failed (HTTP '+response.status+').');
             const source=text(await readResponse(response,config.maxBytes));if(revision!==navigationRevision)return;
             const query=new URL(href);query.searchParams.delete('url');query.hash=encodeURIComponent(source);
             const doc=urlState.parse(query.href).doc;applyLoadedSource(doc,null,{run:intent.run,cancel:false});void libraryPanel?.opened(doc,{kind:'link'});
-          }else if(initial){rendererMode.value='auto';detectAndUpdateType();void libraryPanel?.opened(sourceSnapshot(),{record:false});if(autoRun&&!aiHold)render();}
+          }else if(initial)openDefault();
         }catch(error){if(revision===navigationRevision){show_error(error,'Opening the link');hashbinPanel.status.textContent=error.message;}}
       }
       globalThis.ManimOnline={editor,snapshot:sourceSnapshot,openURL,render};
